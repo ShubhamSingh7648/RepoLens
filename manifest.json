@@ -1,0 +1,22 @@
+﻿{
+  "manifest_version": 3,
+  "name": "RepoLens",
+  "version": "1.0.0",
+  "description": "Visual GitHub repository explorer",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://github.com/*", "https://api.github.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*/*"],
+      "js": ["src/content/index.jsx"]
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": "icons/icon48.png"
+  },
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
