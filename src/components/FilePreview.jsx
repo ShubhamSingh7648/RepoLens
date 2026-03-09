@@ -94,6 +94,7 @@ export default function FilePreview({ owner, repo, filePath, token = '', onClose
           </p>
         </div>
         <button
+          aria-label="Close file preview"
           className="rounded-md border border-slate-600 px-2 py-1 text-xs text-slate-200 hover:bg-slate-800"
           onClick={onClose}
           type="button"

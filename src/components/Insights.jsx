@@ -81,7 +81,7 @@ export default function Insights({ items }) {
     <section className="rounded-md border border-slate-200 bg-white p-4">
       <h3 className="text-base font-semibold text-slate-900">Repository Insights</h3>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-4 gap-3 text-sm">
         <StatCard label="Files" value={summary.totalFiles} />
         <StatCard label="Folders" value={summary.totalFolders} />
         <StatCard label="Size (KB)" value={summary.totalKb} />
@@ -95,9 +95,14 @@ export default function Insights({ items }) {
         ) : (
           <ul className="mt-2 space-y-1 text-sm text-slate-700">
             {summary.topLanguages.map(([language, count]) => (
-              <li className="flex items-center justify-between rounded bg-slate-50 px-2 py-1" key={language}>
-                <span className="uppercase">{language}</span>
-                <span>{count}</span>
+              <li
+                className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm"
+                key={language}
+              >
+                <span className="rounded bg-slate-200 px-2 py-0.5 text-[11px] font-mono font-semibold uppercase text-slate-700">
+                  {language}
+                </span>
+                <span className="font-semibold text-slate-500">{count} files</span>
               </li>
             ))}
           </ul>
@@ -114,9 +119,9 @@ export default function Insights({ items }) {
  */
 function StatCard({ label, value }) {
   return (
-    <div className="rounded bg-slate-50 px-3 py-2">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 font-semibold text-slate-900">{value}</p>
+    <div className="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 px-4 py-3">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="mt-1 text-lg font-bold text-slate-900">{value}</p>
     </div>
   );
 }
