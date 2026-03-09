@@ -1,5 +1,6 @@
 const WORKSPACE_KEY = 'repolens_workspaces';
 const TOKEN_KEY = 'repolens_github_token';
+const GEMINI_KEY = 'repolens_gemini_key';
 
 /**
  * Ensures a chrome.storage.local API exists before use.
@@ -91,4 +92,24 @@ export async function loadGithubToken() {
   const storage = getStorageArea();
   const result = await storage.get(TOKEN_KEY);
   return result?.[TOKEN_KEY] || '';
+}
+
+/**
+ * Saves Gemini API key to Chrome storage.
+ * @param {string} key
+ * @returns {Promise<void>}
+ */
+export async function saveGeminiKey(key) {
+  const storage = getStorageArea();
+  await storage.set({ [GEMINI_KEY]: key });
+}
+
+/**
+ * Loads Gemini API key from Chrome storage.
+ * @returns {Promise<string>}
+ */
+export async function loadGeminiKey() {
+  const storage = getStorageArea();
+  const result = await storage.get(GEMINI_KEY);
+  return result?.[GEMINI_KEY] || '';
 }

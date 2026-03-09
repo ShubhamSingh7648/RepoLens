@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { loadGithubToken, saveGithubToken } from '../utils/storage';
+import {
+  loadGeminiKey,
+  loadGithubToken,
+  saveGeminiKey,
+  saveGithubToken,
+} from '../utils/storage';
 
 /**
  * Popup settings panel for configuring GitHub API token.
@@ -7,6 +12,7 @@ import { loadGithubToken, saveGithubToken } from '../utils/storage';
  */
 export default function Popup() {
   const [token, setToken] = useState('');
+  const [geminiKey, setGeminiKey] = useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
@@ -16,8 +22,10 @@ export default function Popup() {
     const loadToken = async () => {
       try {
         const value = await loadGithubToken();
+        const gemini = await loadGeminiKey();
         if (active) {
           setToken(value);
+          setGeminiKey(gemini);
         }
       } catch (loadError) {
         if (active) {
@@ -40,9 +48,10 @@ export default function Popup() {
     setStatus('');
     try {
       await saveGithubToken(token.trim());
-      setStatus('Token saved. RepoLens will use it for API requests.');
+      await saveGeminiKey(geminiKey.trim());
+      setStatus('Settings saved.');
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Failed to save token.');
+      setError(saveError instanceof Error ? saveError.message : 'Failed to save.');
     }
   }
 
@@ -63,6 +72,31 @@ export default function Popup() {
           value={token}
         />
       </label>
+
+      <label className="mt-3 block">
+        <span className="text-xs text-slate-200">Gemini API Key</span>
+        <span className="mt-0.5 block text-[10px] text-slate-500">
+          Free at aistudio.google.com - Get API Key
+        </span>
+        <input
+          className="mt-1 w-full rounded border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none ring-blue-400 placeholder:text-slate-500 focus:ring"
+          onChange={(event) => setGeminiKey(event.target.value)}
+          placeholder="AIza..."
+          type="password"
+          value={geminiKey}
+        />
+      </label>
+
+      {!geminiKey ? (
+        <a
+          className="mt-1 inline-block text-[10px] text-blue-400 hover:underline"
+          href="https://aistudio.google.com"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Get a free key
+        </a>
+      ) : null}
 
       <button
         aria-label="Save GitHub API token"
