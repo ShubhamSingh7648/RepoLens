@@ -1,7 +1,197 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────
+   Google Fonts — Inter
+───────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ─────────────────────────────────────────────────
+   RepoLens root isolation
+───────────────────────────────────────────────── */
 #repolens-root {
   all: initial;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ─────────────────────────────────────────────────
+   Design tokens (CSS custom properties)
+───────────────────────────────────────────────── */
+#repolens-root,
+.rl-scope {
+  --rl-bg-panel:        rgba(10, 11, 20, 0.97);
+  --rl-bg-panel-light:  rgba(20, 22, 40, 0.97);
+  --rl-bg-card:         rgba(255, 255, 255, 0.04);
+  --rl-bg-card-hover:   rgba(255, 255, 255, 0.07);
+  --rl-border:          rgba(255, 255, 255, 0.08);
+  --rl-border-accent:   rgba(99, 102, 241, 0.4);
+  --rl-accent:          #6366f1;        /* indigo-500 */
+  --rl-accent2:         #8b5cf6;        /* violet-500 */
+  --rl-accent3:         #a78bfa;        /* violet-400 */
+  --rl-text-primary:    #f1f5f9;        /* slate-100 */
+  --rl-text-secondary:  #94a3b8;        /* slate-400 */
+  --rl-text-muted:      #475569;        /* slate-600 */
+  --rl-success:         #10b981;
+  --rl-warn:            #f59e0b;
+  --rl-error:           #f43f5e;
+  --rl-mono:            'JetBrains Mono', 'ui-monospace', monospace;
+}
+
+/* ─────────────────────────────────────────────────
+   Keyframe Animations
+───────────────────────────────────────────────── */
+@keyframes rl-fadeSlideIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes rl-slideRight {
+  from { opacity: 0; transform: translateX(32px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes rl-pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6); }
+  70%  { box-shadow: 0 0 0 12px rgba(99, 102, 241, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+
+@keyframes rl-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes rl-dots {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+  40%           { transform: scale(1); opacity: 1; }
+}
+
+@keyframes rl-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rl-bar-grow {
+  from { width: 0%; }
+  to   { width: var(--rl-bar-width, 0%); }
+}
+
+@keyframes rl-tab-slide {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────────────
+   Panel open animation
+───────────────────────────────────────────────── */
+.rl-panel-enter {
+  animation: rl-fadeSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rl-slide-right {
+  animation: rl-slideRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rl-tab-content {
+  animation: rl-tab-slide 0.18s ease both;
+}
+
+/* ─────────────────────────────────────────────────
+   FAB pulse ring (used on launch button)
+───────────────────────────────────────────────── */
+.rl-fab-pulse {
+  animation: rl-pulse-ring 2.5s ease infinite;
+}
+
+/* ─────────────────────────────────────────────────
+   Shimmer loading skeleton
+───────────────────────────────────────────────── */
+.rl-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.1) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: rl-shimmer 1.6s ease infinite;
+  border-radius: 6px;
+}
+
+/* ─────────────────────────────────────────────────
+   Typing indicator dots
+───────────────────────────────────────────────── */
+.rl-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rl-accent3);
+  animation: rl-dots 1.2s infinite ease-in-out both;
+}
+.rl-dot:nth-child(1) { animation-delay: -0.32s; }
+.rl-dot:nth-child(2) { animation-delay: -0.16s; }
+.rl-dot:nth-child(3) { animation-delay: 0s; }
+
+/* ─────────────────────────────────────────────────
+   Spinner
+───────────────────────────────────────────────── */
+.rl-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(99,102,241,0.2);
+  border-top-color: var(--rl-accent);
+  border-radius: 50%;
+  animation: rl-spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+/* ─────────────────────────────────────────────────
+   Progress bars (Insights)
+───────────────────────────────────────────────── */
+.rl-bar {
+  height: 6px;
+  border-radius: 999px;
+  animation: rl-bar-grow 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ─────────────────────────────────────────────────
+   Custom scrollbars (all scroll areas inside panel)
+───────────────────────────────────────────────── */
+#repolens-root *::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+#repolens-root *::-webkit-scrollbar-track {
+  background: transparent;
+}
+#repolens-root *::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.25);
+  border-radius: 999px;
+}
+#repolens-root *::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.5);
+}
+
+/* ─────────────────────────────────────────────────
+   ReactFlow overrides — dark panel theme
+───────────────────────────────────────────────── */
+#repolens-root .react-flow__minimap {
+  background: rgba(10, 11, 20, 0.8) !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 8px !important;
+}
+#repolens-root .react-flow__controls {
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+#repolens-root .react-flow__controls-button {
+  background: rgba(20,22,40,0.95) !important;
+  border-color: rgba(255,255,255,0.06) !important;
+  color: #94a3b8 !important;
+  fill: #94a3b8 !important;
+}
+#repolens-root .react-flow__controls-button:hover {
+  background: rgba(99,102,241,0.15) !important;
 }
