@@ -78,6 +78,13 @@ function throwForResponse(response, purpose) {
     });
   }
 
+  if (status === 401) {
+    throw new GitHubApiError('GitHub token is invalid or expired. Update it in RepoLens settings.', {
+      code: 'AUTH_ERROR',
+      status,
+    });
+  }
+
   if (status >= 500) {
     throw new GitHubApiError('GitHub is having server issues right now. Please retry shortly.', {
       code: 'SERVER_ERROR',
@@ -89,6 +96,31 @@ function throwForResponse(response, purpose) {
     code: 'UNKNOWN_HTTP_ERROR',
     status,
   });
+}
+
+/**
+ * Performs a GitHub request and falls back to unauthenticated mode when token auth fails.
+ * This keeps public repos working even if a saved token has expired.
+ * @param {string} url
+ * @param {string | null} token
+ * @param {string} purpose
+ * @returns {Promise<Response>}
+ */
+async function fetchWithAuthFallback(url, token, purpose) {
+  try {
+    return await safeFetch(url, { headers: buildHeaders(token) }, purpose);
+  } catch (error) {
+    const isAuthFailure =
+      token &&
+      error instanceof GitHubApiError &&
+      (error.status === 401 || error.code === 'AUTH_ERROR');
+
+    if (!isAuthFailure) {
+      throw error;
+    }
+
+    return safeFetch(url, { headers: buildHeaders(null) }, `${purpose} without token`);
+  }
 }
 
 /**
@@ -122,9 +154,8 @@ async function safeFetch(url, options, purpose) {
  * @returns {Promise<{items: Array<{path: string, type: 'blob'|'tree', sha: string, size?: number}>, lazyMode: boolean, message: string | null}>}
  */
 export async function fetchRepoTreeDetailed(owner, repo, token = null) {
-  const headers = { headers: buildHeaders(token) };
   const recursiveUrl = `${GITHUB_API_BASE}/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`;
-  const recursiveResponse = await safeFetch(recursiveUrl, headers, 'fetching repository tree');
+  const recursiveResponse = await fetchWithAuthFallback(recursiveUrl, token, 'fetching repository tree');
   const recursiveData = await recursiveResponse.json();
   const recursiveItems = recursiveData?.tree ?? [];
 
@@ -133,7 +164,7 @@ export async function fetchRepoTreeDetailed(owner, repo, token = null) {
   }
 
   const topLevelUrl = `${GITHUB_API_BASE}/repos/${owner}/${repo}/git/trees/HEAD`;
-  const topLevelResponse = await safeFetch(topLevelUrl, headers, 'loading top-level tree');
+  const topLevelResponse = await fetchWithAuthFallback(topLevelUrl, token, 'loading top-level tree');
   const topLevelData = await topLevelResponse.json();
   const topLevelItems = topLevelData?.tree ?? [];
 
@@ -165,8 +196,12 @@ export async function fetchRepoTree(owner, repo, token = null) {
  * @returns {Promise<string>}
  */
 export async function fetchFileContent(owner, repo, path, token = null) {
-  const url = `${GITHUB_API_BASE}/repos/${owner}/${repo}/contents/${path}`;
-  const response = await safeFetch(url, { headers: buildHeaders(token) }, 'fetching file content');
+  const encodedPath = path
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+  const url = `${GITHUB_API_BASE}/repos/${owner}/${repo}/contents/${encodedPath}`;
+  const response = await fetchWithAuthFallback(url, token, 'fetching file content');
   const data = await response.json();
 
   if ((data?.size ?? 0) > MAX_PREVIEW_FILE_SIZE_BYTES) {
